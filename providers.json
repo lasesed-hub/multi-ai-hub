@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "updated": "2026-12-30",
+  "disclaimer": "아래 한도 수치는 플랜·모델·시점에 따라 달라지는 '예시 기본값'입니다. 실제 한도와 리셋 규칙은 각 서비스의 공식 안내를 확인하고, 이 파일을 본인 플랜에 맞게 수정하세요.",
+  "providers": [
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "vendor": "OpenAI",
+      "plan": "Plus (예시)",
+      "model_hint": "GPT-5.x",
+      "color": "#10a37f",
+      "docs_url": "https://openai.com/chatgpt/pricing",
+      "notes": "유료 플랜 기준 예시값입니다. 메시지 한도는 모델·시점마다 자주 바뀝니다.",
+      "quota": [
+        {
+          "id": "rolling_3h",
+          "label": "3시간 창",
+          "type": "rolling",
+          "hours": 3,
+          "limit": 80,
+          "unit": "messages"
+        },
+        {
+          "id": "weekly",
+          "label": "주간",
+          "type": "rolling",
+          "hours": 168,
+          "limit": 300,
+          "unit": "messages"
+        }
+      ]
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "vendor": "Anthropic",
+      "plan": "Pro (예시)",
+      "model_hint": "Sonnet / Opus",
+      "color": "#d97757",
+      "docs_url": "https://support.anthropic.com/",
+      "notes": "Pro 플랜 기준 예시값입니다. 5시간 롤링 창 + 주간 한도 구조를 단순화했습니다.",
+      "quota": [
+        {
+          "id": "rolling_5h",
+          "label": "5시간 창",
+          "type": "rolling",
+          "hours": 5,
+          "limit": 45,
+          "unit": "messages"
+        },
+        {
+          "id": "weekly",
+          "label": "주간",
+          "type": "rolling",
+          "hours": 168,
+          "limit": 200,
+          "unit": "messages"
+        }
+      ]
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "vendor": "Google",
+      "plan": "Google AI Pro (예시)",
+      "model_hint": "Gemini 2.5 Pro",
+      "color": "#4285f4",
+      "docs_url": "https://support.google.com/gemini",
+      "notes": "유료 플랜 기준 예시값입니다. 일일 요청 수 기준으로 단순화했습니다.",
+      "quota": [
+        {
+          "id": "daily",
+          "label": "일일 요청",
+          "type": "daily",
+          "limit": 100,
+          "unit": "requests"
+        }
+      ]
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama",
+      "vendor": "로컬 실행",
+      "plan": "무제한 (내 PC 자원)",
+      "model_hint": "llama3 / qwen3 / gemma3 등",
+      "color": "#7c3aed",
+      "docs_url": "https://ollama.com",
+      "notes": "로컬 모델은 API 한도가 없습니다. 원하면 quota에 일일 호출 한도를 직접 추가해 기록할 수 있습니다.",
+      "quota": []
+    }
+  ]
+}

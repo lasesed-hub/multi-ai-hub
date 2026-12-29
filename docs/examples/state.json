@@ -1,0 +1,248 @@
+{
+  "app": "multi-ai-hub",
+  "version": "1.0.0",
+  "generated_at": 1798564159.2793152,
+  "generated_at_iso": "2026-12-30T02:09:19+09:00",
+  "data_dir": "~/.multi-ai-hub",
+  "providers_file": "~/.multi-ai-hub/providers.json",
+  "provider_meta": {
+    "version": 1,
+    "updated": "2026-12-30",
+    "disclaimer": "아래 한도 수치는 플랜·모델·시점에 따라 달라지는 '예시 기본값'입니다. 실제 한도와 리셋 규칙은 각 서비스의 공식 안내를 확인하고, 이 파일을 본인 플랜에 맞게 수정하세요."
+  },
+  "providers": [
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "vendor": "OpenAI",
+      "plan": "Plus (예시)",
+      "model_hint": "GPT-5.x",
+      "color": "#10a37f",
+      "docs_url": "https://openai.com/chatgpt/pricing",
+      "notes": "유료 플랜 기준 예시값입니다. 메시지 한도는 모델·시점마다 자주 바뀝니다.",
+      "state": "ok",
+      "quotas": [
+        {
+          "id": "rolling_3h",
+          "label": "3시간 창",
+          "type": "rolling",
+          "hours": 3.0,
+          "unit": "messages",
+          "used": 0,
+          "limit": 80,
+          "window_start": 1798553359.2793152,
+          "remaining": 80,
+          "percent": 0.0,
+          "state": "ok",
+          "reset_at": null,
+          "reset_at_iso": null,
+          "resets_in": null
+        },
+        {
+          "id": "weekly",
+          "label": "주간",
+          "type": "rolling",
+          "hours": 168.0,
+          "unit": "messages",
+          "used": 0,
+          "limit": 300,
+          "window_start": 1797959359.2793152,
+          "remaining": 300,
+          "percent": 0.0,
+          "state": "ok",
+          "reset_at": null,
+          "reset_at_iso": null,
+          "resets_in": null
+        }
+      ]
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "vendor": "Anthropic",
+      "plan": "Pro (예시)",
+      "model_hint": "Sonnet / Opus",
+      "color": "#d97757",
+      "docs_url": "https://support.anthropic.com/",
+      "notes": "Pro 플랜 기준 예시값입니다. 5시간 롤링 창 + 주간 한도 구조를 단순화했습니다.",
+      "state": "full",
+      "quotas": [
+        {
+          "id": "rolling_5h",
+          "label": "5시간 창",
+          "type": "rolling",
+          "hours": 5.0,
+          "unit": "messages",
+          "used": 45,
+          "limit": 45,
+          "window_start": 1798546159.2793152,
+          "remaining": 0,
+          "percent": 100.0,
+          "state": "full",
+          "reset_at": 1798582158.5283217,
+          "reset_at_iso": "2026-12-30T07:09:18+09:00",
+          "resets_in": 17999.24900650978
+        },
+        {
+          "id": "weekly",
+          "label": "주간",
+          "type": "rolling",
+          "hours": 168.0,
+          "unit": "messages",
+          "used": 45,
+          "limit": 200,
+          "window_start": 1797959359.2793152,
+          "remaining": 155,
+          "percent": 22.5,
+          "state": "ok",
+          "reset_at": 1799168958.5283217,
+          "reset_at_iso": "2027-01-06T02:09:18+09:00",
+          "resets_in": 604799.2490065098
+        }
+      ]
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "vendor": "Google",
+      "plan": "Google AI Pro (예시)",
+      "model_hint": "Gemini 2.5 Pro",
+      "color": "#4285f4",
+      "docs_url": "https://support.google.com/gemini",
+      "notes": "유료 플랜 기준 예시값입니다. 일일 요청 수 기준으로 단순화했습니다.",
+      "state": "warn",
+      "quotas": [
+        {
+          "id": "daily",
+          "label": "일일 요청",
+          "type": "daily",
+          "hours": null,
+          "unit": "requests",
+          "used": 88,
+          "limit": 100,
+          "window_start": 1798556400.0,
+          "remaining": 12,
+          "percent": 88.0,
+          "state": "warn",
+          "reset_at": 1798642800.0,
+          "reset_at_iso": "2026-12-31T00:00:00+09:00",
+          "resets_in": 78640.72068476677
+        }
+      ]
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama",
+      "vendor": "로컬 실행",
+      "plan": "무제한 (내 PC 자원)",
+      "model_hint": "llama3 / qwen3 / gemma3 등",
+      "color": "#7c3aed",
+      "docs_url": "https://ollama.com",
+      "notes": "로컬 모델은 API 한도가 없습니다. 원하면 quota에 일일 호출 한도를 직접 추가해 기록할 수 있습니다.",
+      "state": "unlimited",
+      "quotas": []
+    }
+  ],
+  "tasks": [
+    {
+      "id": 1,
+      "title": "주간 보고서 초안 작성",
+      "prompt": "아래 판매 수치를 표로 정리하고 3문단 요약을 써 줘.\n- 1주차: 120\n- 2주차: 150\n- 3주차: 95",
+      "status": "active",
+      "provider_id": "chatgpt",
+      "created_at": 1798564158.4447563,
+      "updated_at": 1798564159.0337505,
+      "provider_name": "ChatGPT",
+      "provider_color": "#10a37f",
+      "created_at_iso": "2026-12-30T02:09:18+09:00",
+      "updated_at_iso": "2026-12-30T02:09:19+09:00",
+      "latest_handoff": {
+        "id": 1,
+        "task_id": 1,
+        "from_provider": "claude",
+        "from_name": "Claude",
+        "to_provider": "chatgpt",
+        "to_name": "ChatGPT",
+        "summary": "판매 수치 표(3주차 포함)와 3문단 요약 초안까지 완성했습니다. 2주차 대비 3주차 감소 원인 설명 문단이 비어 있습니다.",
+        "next_steps": "3주차 감소 원인을 추정해 한 문단 추가하고, 전체 분량을 800자 이내로 다듬어 주세요. 표는 마크다운 형식 그대로 유지해 주세요.",
+        "lang": "ko",
+        "created_at": 1798564159.0337505,
+        "created_at_iso": "2026-12-30T02:09:19+09:00"
+      }
+    },
+    {
+      "id": 2,
+      "title": "랜딩 페이지 카피 다듬기",
+      "prompt": "히어로 문구 3안과 CTA 문구를 제안해 줘. 톤: 간결하고 자신감 있게.",
+      "status": "open",
+      "provider_id": null,
+      "created_at": 1798564158.7067525,
+      "updated_at": 1798564158.7067525,
+      "provider_name": null,
+      "provider_color": null,
+      "created_at_iso": "2026-12-30T02:09:18+09:00",
+      "updated_at_iso": "2026-12-30T02:09:18+09:00",
+      "latest_handoff": null
+    },
+    {
+      "id": 3,
+      "title": "영문 문서 번역 검수",
+      "prompt": "번역문의 어색한 표현을 점검해 줘.",
+      "status": "done",
+      "provider_id": "gemini",
+      "created_at": 1798564158.7899168,
+      "updated_at": 1798564158.9493132,
+      "provider_name": "Gemini",
+      "provider_color": "#4285f4",
+      "created_at_iso": "2026-12-30T02:09:18+09:00",
+      "updated_at_iso": "2026-12-30T02:09:18+09:00",
+      "latest_handoff": null
+    }
+  ],
+  "recent_handoffs": [
+    {
+      "id": 1,
+      "task_id": 1,
+      "from_provider": "claude",
+      "from_name": "Claude",
+      "to_provider": "chatgpt",
+      "to_name": "ChatGPT",
+      "summary": "판매 수치 표(3주차 포함)와 3문단 요약 초안까지 완성했습니다. 2주차 대비 3주차 감소 원인 설명 문단이 비어 있습니다.",
+      "next_steps": "3주차 감소 원인을 추정해 한 문단 추가하고, 전체 분량을 800자 이내로 다듬어 주세요. 표는 마크다운 형식 그대로 유지해 주세요.",
+      "lang": "ko",
+      "created_at": 1798564159.0337505,
+      "created_at_iso": "2026-12-30T02:09:19+09:00"
+    }
+  ],
+  "counts": {
+    "total": 3,
+    "open": 1,
+    "active": 1,
+    "blocked": 0,
+    "done": 1
+  },
+  "alerts": [
+    {
+      "provider_id": "claude",
+      "provider_name": "Claude",
+      "quota_id": "rolling_5h",
+      "label": "5시간 창",
+      "state": "full",
+      "used": 45,
+      "limit": 45,
+      "unit": "messages",
+      "message": "Claude · 5시간 창 한도 소진 (45/45 messages)"
+    },
+    {
+      "provider_id": "gemini",
+      "provider_name": "Gemini",
+      "quota_id": "daily",
+      "label": "일일 요청",
+      "state": "warn",
+      "used": 88,
+      "limit": 100,
+      "unit": "requests",
+      "message": "Gemini · 일일 요청 한도 임박 (88/100 requests)"
+    }
+  ]
+}
