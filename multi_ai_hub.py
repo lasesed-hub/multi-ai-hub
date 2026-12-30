@@ -989,6 +989,8 @@ def remaining_ratio(provider: Dict[str, Any]) -> float:
 def suggest_providers(snap: Dict[str, Any], exclude_id: Optional[str] = None) -> List[Tuple[Dict[str, Any], float]]:
     candidates = [p for p in snap["providers"] if p["id"] != exclude_id]
     scored = [(p, remaining_ratio(p)) for p in candidates]
+    # 이미 소진된 한도(남은 비율 0%)의 프로바이더는 "여유 있는 다른 AI"가 아니다.
+    scored = [(p, ratio) for p, ratio in scored if ratio > 0]
     scored.sort(key=lambda pair: (-pair[1], pair[0]["id"]))
     return scored
 
@@ -1464,6 +1466,50 @@ code{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-
 
 class HubRequestHandler(BaseHTTPRequestHandler):
     server_version = f"{APP_NAME}/{__version__}"
+    # DNS rebinding 방어: 로컬 루프백 호스트명 + 이 대시보드가 바인딩한 포트만 허용.
+    ALLOWED_HOSTNAMES = frozenset({"127.0.0.1", "localhost", "::1", "[::1]"})
+
+    def _host_header_allowed(self) -> bool:
+        """Host 헤더가 허용 목록(루프백 호스트 + 현재 포트)인지 검사한다."""
+        host_header = self.headers.get("Host")
+        if not host_header:
+            return False
+        raw = host_header.strip()
+        if raw.startswith("["):
+            end = raw.find("]")
+            if end < 0:
+                return False
+            name = raw[: end + 1].lower()
+            rest = raw[end + 1 :]
+            if rest and not rest.startswith(":"):
+                return False
+            port_text = rest[1:] if rest else ""
+        elif raw.count(":") == 1:
+            name, port_text = raw.split(":", 1)
+            name = name.lower()
+        else:
+            # 포트 없는 호스트명 또는 괄호 없는 IPv6 주소
+            name, port_text = raw.lower(), ""
+        if name not in self.ALLOWED_HOSTNAMES:
+            return False
+        if port_text:
+            if not port_text.isdigit():
+                return False
+            try:
+                allowed_port = int(self.server.server_address[1])  # type: ignore[attr-defined]
+            except Exception:
+                return False
+            if int(port_text) != allowed_port:
+                return False
+        return True
+
+    def _send_host_forbidden(self) -> None:
+        self._send_json(
+            403,
+            {
+                "error": "forbidden — Host 헤더는 127.0.0.1 · localhost · [::1] (이 대시보드의 포트)만 허용합니다"
+            },
+        )
 
     # ---- 응답 도우미 ----
     def _send(self, status: int, body: bytes, ctype: str, extra_headers: Optional[Dict[str, str]] = None) -> None:
@@ -1488,6 +1534,9 @@ class HubRequestHandler(BaseHTTPRequestHandler):
         self._send(status, body, "application/json; charset=utf-8")
 
     def do_GET(self) -> None:  # noqa: N802 (BaseHTTPRequestHandler API)
+        if not self._host_header_allowed():
+            self._send_host_forbidden()
+            return
         path = urlparse(self.path).path.rstrip("/") or "/"
         if path in ("/", "/index.html"):
             self._send(200, DASHBOARD_HTML.encode("utf-8"), "text/html; charset=utf-8")
@@ -1512,6 +1561,9 @@ class HubRequestHandler(BaseHTTPRequestHandler):
     do_HEAD = do_GET
 
     def do_POST(self) -> None:  # noqa: N802
+        if not self._host_header_allowed():
+            self._send_host_forbidden()
+            return
         self._send_json(405, {"error": "method not allowed — dashboard is read-only"})
 
     def log_message(self, fmt: str, *args: Any) -> None:  # noqa: A003

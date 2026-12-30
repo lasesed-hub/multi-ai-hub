@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import http.client
 import json
 import subprocess
 import sys
@@ -522,6 +523,27 @@ class HandoffTests(BaseTestCase):
         self.assertGreaterEqual(suggested[0][1], 0.9)
         self.assertNotIn("claude", ids)
 
+    def test_suggest_providers_excludes_exhausted_provider(self):
+        # 6-C: 0% remaining (full) must not be offered as "여유 있는 다른 AI".
+        now = local_ts(2026, 12, 30, 12)
+        self.app.log_usage("claude", 45, at=now)  # 5시간 창 소진 (0% 남음)
+        self.app.log_usage("gemini", 10, at=now)  # 90% 남음
+        snap = self.app.snapshot(now=now)
+        suggested = mah.suggest_providers(snap, exclude_id="chatgpt")
+        ids = [p["id"] for p, _ in suggested]
+        self.assertNotIn("claude", ids)
+        self.assertEqual(set(ids), {"gemini", "ollama"})
+        self.assertTrue(all(ratio > 0 for _, ratio in suggested))
+
+    def test_suggest_providers_empty_when_all_exhausted(self):
+        now = local_ts(2026, 12, 30, 12)
+        self.app.log_usage("claude", 45, at=now)
+        self.app.log_usage("chatgpt", 80, at=now)
+        self.app.log_usage("gemini", 100, at=now)
+        snap = self.app.snapshot(now=now)
+        suggested = mah.suggest_providers(snap)
+        self.assertEqual([p["id"] for p, _ in suggested], ["ollama"])
+
 
 # ---------------------------------------------------------------------------
 # CLI (subprocess 종단 테스트)
@@ -729,6 +751,47 @@ class DashboardTests(BaseTestCase):
         with urllib.request.urlopen(req, timeout=10) as res:
             self.assertEqual(res.status, 200)
             self.assertEqual(res.read(), b"")
+
+    def _raw_request(self, method: str, path: str, host_header: str):
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        try:
+            conn.request(method, path, headers={"Host": host_header})
+            resp = conn.getresponse()
+            return resp.status, resp.read().decode("utf-8", errors="replace")
+        finally:
+            conn.close()
+
+    def test_foreign_host_header_is_forbidden(self):
+        # 6-A: DNS rebinding — a non-loopback Host must get 403 and leak nothing.
+        for host in (
+            "attacker.example:8787",
+            f"attacker.example:{self.port}",
+            f"127.0.0.1:{self.port + 1}",
+            "evil.local",
+            f"127.0.0.1.evil.example:{self.port}",
+        ):
+            status, body = self._raw_request("GET", "/api/state", host)
+            self.assertEqual(status, 403, host)
+            self.assertNotIn("프롬프트 내용", body, host)
+        status, body = self._raw_request("GET", "/", "attacker.example:8787")
+        self.assertEqual(status, 403)
+
+    def test_loopback_host_headers_are_accepted(self):
+        for host in (
+            f"127.0.0.1:{self.port}",
+            f"localhost:{self.port}",
+            f"[::1]:{self.port}",
+            "localhost",
+        ):
+            status, body = self._raw_request("GET", "/api/state", host)
+            self.assertEqual(status, 200, host)
+            self.assertIn("프롬프트 내용", body, host)
+
+    def test_foreign_host_post_is_403_and_local_post_is_405(self):
+        status, _ = self._raw_request("POST", "/api/state", "attacker.example:8787")
+        self.assertEqual(status, 403)
+        status, _ = self._raw_request("POST", "/api/state", f"127.0.0.1:{self.port}")
+        self.assertEqual(status, 405)
 
 
 if __name__ == "__main__":

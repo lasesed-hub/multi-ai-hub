@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](#-기술-스택)
 [![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#-기술-스택)
-[![Tests: 52 passing](https://img.shields.io/badge/tests-52%20passing-success.svg)](#-테스트)
+[![Tests: 57 passing](https://img.shields.io/badge/tests-57%20passing-success.svg)](#-테스트)
 
 ---
 
@@ -158,7 +158,7 @@ Ollama  로컬 실행  무제한 (내 PC 자원)  [무제한]
 | **유연한 입력** | `--prompt-file`, `--summary`, `--next`, `--out FILE`, `--dry-run`, 완료된 작업 재인계 `--reopen` |
 | **로컬 대시보드** | `dashboard` 명령으로 `http://127.0.0.1:8787` 서빙. 프로바이더 카드(진행률 바·리셋 카운트다운), 작업/인계 목록, 경고 배너. `prefers-color-scheme` 자동 라이트/다크 + 수동 테마 전환(자동→라이트→다크). 외부 CDN/폰트 없음 |
 | **JSON 출력** | `status --json`, `providers --json`, `list-tasks --json`으로 스크립트·미니앱 연동 |
-| **안전한 로컬 동작** | 대시보드는 GET만 허용(쓰기 API 없음, POST 405), 기본 바인딩 `127.0.0.1`, `--all` 초기화는 `--yes` 확인 필요 |
+| **안전한 로컬 동작** | 대시보드는 GET만 허용(쓰기 API 없음, POST 405), 기본 바인딩 `127.0.0.1`, 요청 `Host` 헤더가 `127.0.0.1`·`localhost`·`[::1]`(이 대시보드 포트)가 아니면 HTTP 403(DNS rebinding 방어), `--all` 초기화는 `--yes` 확인 필요 |
 
 ---
 
@@ -272,7 +272,8 @@ python3 multi_ai_hub.py dashboard --port 9000
 - **한 화면 구성**: 경고 배너(임박·소진) → 요약 통계 카드 → 프로바이더별 한도 카드(진행률 바 + 남음 + 리셋 카운트다운) → 작업 & 인계 목록
 - **테마**: OS 설정(`prefers-color-scheme`)에 따라 라이트/다크 **자동 전환**. 우측 상단 버튼으로 `자동 → 라이트 → 다크` 수동 전환(선택은 브라우저에만 저장)
 - **자동 새로고침**: 15초마다 `/api/state` 갱신 (우측 상단에 카운트다운 표시, `↻ 새로고침` 버튼으로 즉시 갱신)
-- **읽기 전용**: 쓰기 API 없음. 모든 변경은 CLI로 수행 (`POST` 요청은 `405`)
+- **읽기 전용**: 쓰기 API 없음. 모든 변경은 CLI로 수행 (`POST` 요청은 `405`, `PUT`/`DELETE`/`PATCH`/`OPTIONS`는 `501`)
+- **Host 헤더 검증**: `Host`가 `127.0.0.1`·`localhost`·`[::1]`(+ 현재 포트)가 아니면 `403` — DNS rebinding으로 `/api/state`를 읽어가는 것을 막습니다
 - **무외부 자산**: HTML·CSS·JS 전부 서버 코드에 내장. CDN·외부 폰트·추적 없음
 - **기본 바인딩**: `127.0.0.1`(로컬 전용). `--host 0.0.0.0`은 경고를 출력
 
@@ -291,7 +292,7 @@ python3 multi_ai_hub.py dashboard --port 9000
 - **모든 것이 로컬**: 기본 저장 위치는 `~/.multi-ai-hub/` 한 폴더입니다.
   - `hub.db` — SQLite (작업·사용량 이벤트·인계 이력)
   - `providers.json` — 한도 레지스트리 (편집 가능한 복사본)
-- **네트워크 없음**: 실행 중 외부로 나가는 요청은 0건입니다 (AI 서비스 API 호출·로그인·업로드 없음). 대시보드는 내 PC의 브라우저와 `127.0.0.1`에서만 통신합니다.
+- **네트워크 없음**: 실행 중 외부로 나가는 요청은 0건입니다 (AI 서비스 API 호출·로그인·업로드 없음). 대시보드는 내 PC의 브라우저와 `127.0.0.1`에서만 통신하며, `Host` 헤더가 로컬 루프백(`127.0.0.1`/`localhost`/`[::1]`)이 아니면 403으로 거절합니다.
 - **계정·키 없음**: API 키나 토큰을 요구하거나 저장하지 않습니다.
 - **데이터 위치 변경**: `MULTI_AI_HUB_HOME=/path/to/dir` 또는 `--data-dir /path/to/dir`
 - **백업**: `~/.multi-ai-hub/` 폴더를 통째로 복사하면 작업·사용량·인계 이력이 모두 백업됩니다 (SQLite 파일 하나).
@@ -307,8 +308,8 @@ python3 -m unittest discover -s tests -v
 python3 tests/test_hub.py
 ```
 
-- **52개 테스트, 외부 패키지 0개**, 약 2초 내 실행
-- 검증 범위: `providers.json` 검증(중복 id, 잘못된 type, 롤링 hours 누락, null 한도 등), 작업 CRUD·검증, 사용량 합산, 롤링/일일/월간 윈도 경계와 리셋 시각 계산, 85%/100% 임박·소진 판정, 단위 불일치 무시, 무제한 프로바이더, `reset` 범위·검증, `handoff` Markdown/상태 전이/dry-run/영어/완료 작업 재인계, CLI 서브프로세스 종단 흐름·종료 코드·stdout/stderr 분리, 대시보드 HTTP(`/`, `/api/state`, `/api/health`, 404, POST 405, HEAD)
+- **57개 테스트, 외부 패키지 0개**, 약 2초 내 실행
+- 검증 범위: `providers.json` 검증(중복 id, 잘못된 type, 롤링 hours 누락, null 한도 등), 작업 CRUD·검증, 사용량 합산, 롤링/일일/월간 윈도 경계와 리셋 시각 계산, 85%/100% 임박·소진 판정, 단위 불일치 무시, 무제한 프로바이더, `reset` 범위·검증, `handoff` Markdown/상태 전이/dry-run/영어/완료 작업 재인계, CLI 서브프로세스 종단 흐름·종료 코드·stdout/stderr 분리, 대시보드 HTTP(`/`, `/api/state`, `/api/health`, 404, POST 405, HEAD, 비루프백 Host 403·루프백 Host 허용)
 
 ---
 
@@ -328,7 +329,7 @@ multi-ai-hub/
 ├── multi_ai_hub.py        # CLI + 로컬 웹 대시보드 (단일 파일, 표준 라이브러리만)
 ├── providers.json         # 기본 AI 프로바이더·한도 레지스트리 (예시 기본값)
 ├── tests/
-│   └── test_hub.py        # 자동 검증 테스트 52개 (unittest)
+│   └── test_hub.py        # 자동 검증 테스트 57개 (unittest)
 ├── docs/
 │   ├── QUICKSTART.md      # 5분 튜토리얼
 │   ├── PROVIDERS.md       # providers.json 레퍼런스
@@ -369,7 +370,7 @@ multi-ai-hub/
 - **Usage ledger** — `log-usage PROVIDER AMOUNT [--task ID] [--note ...]` records usage events in SQLite and computes used / remaining / reset time for every window, plus warns at 85% (`warn`) and 100% (`full`) and suggests the AI with the most headroom.
 - **Task log** — `add-task`, `list-tasks`, `update-task` manage title, prompt, status (`open`/`active`/`blocked`/`done`) and current provider.
 - **Prompt handoff** — `handoff TASK_ID --to PROVIDER [--summary ...] [--next ...] [--lang ko|en]` prints a ready-to-paste Markdown block (progress, original prompt, next steps, remaining-quota table) to stdout, saves the handoff record, and switches the task's provider. Pipe it straight to your clipboard: `python3 multi_ai_hub.py handoff 1 --to chatgpt | pbcopy`.
-- **Local dashboard** — `python3 multi_ai_hub.py dashboard` serves `http://127.0.0.1:8787`: alert banner, summary stats, provider quota cards with progress bars and reset countdowns, task & handoff list. Auto light/dark via `prefers-color-scheme` plus a manual toggle, 15-second auto refresh, read-only (`POST` → 405), no external assets.
+- **Local dashboard** — `python3 multi_ai_hub.py dashboard` serves `http://127.0.0.1:8787`: alert banner, summary stats, provider quota cards with progress bars and reset countdowns, task & handoff list. Auto light/dark via `prefers-color-scheme` plus a manual toggle, 15-second auto refresh, read-only (`POST` → 405), rejects non-loopback `Host` headers with 403 (DNS rebinding defense), no external assets.
 - **100% local** — no network calls, no telemetry, no accounts, no API keys. Data lives in `~/.multi-ai-hub/` (`hub.db` + `providers.json`). Override with `--data-dir` or `MULTI_AI_HUB_HOME`.
 
 ### Quick start
@@ -404,7 +405,7 @@ python3 multi_ai_hub.py dashboard                            # http://127.0.0.1:
 ### Tests
 
 ```bash
-python3 -m unittest discover -s tests -v   # 52 tests, zero dependencies, ~2s
+python3 -m unittest discover -s tests -v   # 57 tests, zero dependencies, ~2s
 ```
 
 ### Notes & disclaimer

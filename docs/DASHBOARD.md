@@ -185,7 +185,8 @@ python3 multi_ai_hub.py status --json | jq '.alerts'
 ## 보안 · 프라이버시 메모
 
 - **로컬 전용 바인딩**: 기본값 `127.0.0.1`. `--host 0.0.0.0`으로 열면 같은 네트워크의 다른 기기에서 접근할 수 있고, 작업 프롬프트·요약이 그대로 보이므로 권장하지 않습니다(실행 시 경고를 출력합니다).
-- **읽기 전용**: 상태 변경 API가 없고 `POST`·`PUT`·`DELETE` 요청은 405로 거절합니다. CSRF로 상태가 바뀔 표면이 없습니다.
+- **Host 헤더 검증 (DNS rebinding 방어)**: 요청의 `Host` 헤더가 `127.0.0.1` · `localhost` · `[::1]` 이면서 이 대시보드가 바인딩한 포트(생략 시 허용)가 아니면 모든 경로에 HTTP `403`을 돌려줍니다. 공격자 도메인을 127.0.0.1로 풀어도 브라우저가 보내는 `Host: attacker.example` 는 거부됩니다.
+- **읽기 전용**: 상태 변경 API가 없습니다. `POST`는 `405 Method Not Allowed`로 거절하고, 그 밖의 메서드(`PUT`·`DELETE`·`PATCH`·`OPTIONS`)는 Python `BaseHTTPRequestHandler` 기본 동작대로 `501 Unsupported method` 로 거절합니다(어떤 메서드든 상태를 바꿀 수 없습니다). CSRF로 상태가 바뀔 표면이 없습니다.
 - **인증 없음**: 로컬 전용 전제이므로 로그인 기능이 없습니다. 외부에 노출하지 마세요.
 - **렌더링 안전성**: 작업 제목·프롬프트·요약 등 사용자 데이터는 DOM에 `textContent`로만 넣고(`innerHTML` 미사용), `providers.json`의 색상은 `#rrggbb` 형식만 허용하고 `docs_url`은 `http(s)://`만 링크로 만듭니다.
 - **데이터 위치**: 서버는 실행 시점의 데이터 폴더(기본 `~/.multi-ai-hub`)를 읽습니다. `--data-dir`로 대시보드가 보는 폴더를 바꿀 수 있습니다.
