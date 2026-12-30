@@ -2,10 +2,24 @@
 
 **여러 AI(ChatGPT · Claude · Gemini · Ollama)의 한도·작업 로그·프롬프트 인계를 한 곳에서 관리하는 무의존성 CLI + 로컬 대시보드**
 
+*Zero-dependency CLI + local dashboard for tracking quota, task logs and prompt handoffs across multiple AIs (ChatGPT, Claude, Gemini, Ollama).*
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](#-기술-스택)
 [![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#-기술-스택)
 [![Tests: 57 passing](https://img.shields.io/badge/tests-57%20passing-success.svg)](#-테스트)
+
+**핵심 3줄 · Key features**
+- AI별 한도 레지스트리(`providers.json`)와 창별(롤링·일일·월간) 사용량·리셋 시각 자동 계산
+- 85% 임박·100% 소진 경고 + 다음 AI 추천, 원클릭 Markdown 프롬프트 인계(`handoff`)
+- 작업 로그(SQLite) + `127.0.0.1:8787` 읽기 전용 로컬 대시보드 — 100% 로컬
+
+**복붙 퀵스타트 · Quick start (30초)**
+```bash
+git clone https://github.com/lasesed-hub/multi-ai-hub.git && cd multi-ai-hub
+python3 multi_ai_hub.py add-task "demo task" --prompt "Summarize 3 bullet points" --provider claude
+python3 multi_ai_hub.py status        # 한도 현황 → dashboard 로 로컬 웹 대시보드
+```
 
 ---
 
@@ -415,3 +429,24 @@ The numbers in the bundled `providers.json` are **illustrative defaults** modell
 ### License
 
 [MIT](LICENSE) © multi-ai-hub contributors
+
+
+---
+
+## 🧰 More tools from @lasesed-hub
+
+무의존성(MIT) AI 생산성 툴 시리즈입니다. 하나가 도움이 됐다면 다른 툴도 둘러보고 ⭐를 눌러 주세요 — 해외 사용자를 위해 모든 README는 영문 + 한국어입니다.
+
+| Repo | What it does |
+|---|---|
+| [benefit-radar-kr](https://github.com/lasesed-hub/benefit-radar-kr) | Korean birthday perks, welfare programs & free contest deadlines in one PWA — [live demo](https://lasesed-hub.github.io/benefit-radar-kr/) |
+| [multi-ai-hub](https://github.com/lasesed-hub/multi-ai-hub) **(this repo)** | Quota, task log & prompt handoff hub for ChatGPT / Claude / Gemini / Ollama (CLI + local dashboard) |
+| [handoff-at-14](https://github.com/lasesed-hub/handoff-at-14) | Writes a ready-to-paste `HANDOFF.md` when your AI budget hits 14% (Claude Code skill + CLI) |
+| [ai-quota-queue](https://github.com/lasesed-hub/ai-quota-queue) | Auto-pause → sequential queue scheduler that stops parallel AI calls from burning quota |
+| [thermal-governor-ai](https://github.com/lasesed-hub/thermal-governor-ai) | CPU/GPU thermal guardian: warn → throttle → pause → auto-resume (dry-run by default) |
+| [ps-agent-runner](https://github.com/lasesed-hub/ps-agent-runner) | Guarded PowerShell batch runner for isolated environments (dry-run by default) |
+| [human-ai-desk](https://github.com/lasesed-hub/human-ai-desk) | Emergency input-lock killswitch + human desk ↔ AI workspace separation launcher & HUD |
+| [hallu-guard-testbed](https://github.com/lasesed-hub/hallu-guard-testbed) | Hallucination taxonomy, zero-trust claim verifier, replay detection, rollback & freeze |
+| [path-anchor-a](https://github.com/lasesed-hub/path-anchor-a) | Freezes project paths into `WORKSPACE_MAP.md` once so AI sessions stop hunting folders |
+
+If one of these saves you time, a ⭐ on the repo helps others find it.
